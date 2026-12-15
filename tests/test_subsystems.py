@@ -176,6 +176,7 @@ READ_CASES: list[tuple[str, Callable[[Infiniium], Any], Callable[[Infiniium], An
     ("probe", lambda s: s.ch1.set_probe(10), lambda s: s.ch1.probe, (10.0, "RATIO")),
     ("bwl", lambda s: setattr(s.ch1, "bandwidth_limit", 200e6), lambda s: s.ch1.bandwidth_limit, 200e6),
     ("reference", lambda s: setattr(s.timebase, "reference", "CENTer"), lambda s: s.timebase.reference, "CENTER"),
+    ("ref pct", lambda s: setattr(s.timebase, "reference_percent", 20), lambda s: s.timebase.reference_percent, 20),
     ("slope", lambda s: setattr(s.trigger, "edge_slope", "EITH"), lambda s: s.trigger.edge_slope, "EITHER"),
     ("mode", lambda s: setattr(s.acquire, "mode", "RTIMe"), lambda s: s.acquire.mode, "RTIME"),
     ("level", lambda s: s.trigger.set_level(2, 1.2), lambda s: s.trigger.level(2), 1.2),

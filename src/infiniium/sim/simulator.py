@@ -711,6 +711,18 @@ def _edge_src(sim: SimulatedInfiniium, idx: tuple[int, ...], arg: str, q: bool) 
     return None
 
 
+@handles(":TIMebase:REFerence:PERCent")
+def _tb_ref_pct(sim: SimulatedInfiniium, idx: tuple[int, ...], arg: str, q: bool) -> str | None:
+    if q:
+        return sim.get(":TIMebase:REFerence:PERCent")
+    if not _is_number(arg) or not 0 <= float(arg) <= 100:
+        sim.push_error(-222, "Data out of range")
+        return None
+    sim.set(":TIMebase:REFerence:PERCent", (), str(int(float(arg))))
+    sim.set(":TIMebase:REFerence", (), "PERC")  # a custom reference point replaces LEFT/CENTER/RIGHT
+    return None
+
+
 @handles(":TIMebase:RANGe")
 def _tb_range(sim: SimulatedInfiniium, idx: tuple[int, ...], arg: str, q: bool) -> str | None:
     if q:

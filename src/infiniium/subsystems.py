@@ -92,7 +92,10 @@ class Channel(Node):
         self._write(self._h(":CHANnel{n}:PROBe ") + f"{format_number(a)},{u[:3]}")
 
     def configure_external_probe(self, gain: float, units: str = "VOLT", offset: float = 0.0) -> None:
-        """User-defined probe: e.g. a current-sense amplifier giving 1 V/A -> ``gain=1, units='AMPere'``."""
+        """User-defined probe scaling. ``gain`` is a ratio: displayed value = input volts x gain.
+
+        A probe giving 10 mV/A needs ``gain=100, units="AMPere"``; 1 V/A needs ``gain=1``.
+        """
         u = EnumSpec(("VOLT", "AMPere", "WATT", "UNKNown")).canonical(units)
         self.external_probe = True
         self._write(self._h(":CHANnel{n}:PROBe:EXTernal:GAIN ") + f"{format_number(float(gain))},RAT")
@@ -175,7 +178,7 @@ class Timebase(Node):
     scale = float_setting(":TIMebase:SCALe", "Seconds per division (5 ps .. 20 s).", lo=5e-12, hi=20.0)
     range = float_setting(":TIMebase:RANGe", "Full-scale time (10 div), seconds.", lo=50e-12, hi=200.0)
     position = float_setting(":TIMebase:POSition", "Time from trigger to the reference point, seconds.")
-    reference = enum_setting(":TIMebase:REFerence", ("LEFT", "CENTer", "RIGHt", "PERCent"), "Reference point.")
+    reference = enum_setting(":TIMebase:REFerence", ("LEFT", "CENTer", "RIGHt"), "Reference point.")
     reference_percent = int_setting(":TIMebase:REFerence:PERCent", "Reference point 0..100 % from left.", lo=0, hi=100)
     roll = bool_setting(":TIMebase:ROLL:ENABle", "Roll mode.")
 

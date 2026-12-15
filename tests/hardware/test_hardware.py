@@ -56,6 +56,8 @@ def test_timebase_and_trigger(scope: Infiniium) -> None:
     scope.timebase.setup(scale=1e-6, position=2e-6, reference="LEFT")
     assert scope.timebase.scale == pytest.approx(1e-6)
     assert scope.timebase.reference == "LEFT"
+    scope.timebase.reference_percent = 10
+    assert scope.timebase.reference_percent == 10
     scope.trigger.edge(1, level=0.05, slope="NEG", sweep="AUTO")
     assert scope.trigger.mode == "EDGE"
     assert scope.trigger.edge_slope == "NEGATIVE"
