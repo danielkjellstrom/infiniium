@@ -142,11 +142,17 @@ class Infiniium:
     def initialize(self) -> None:
         """Headers off, short form answers, status cleared; read identity."""
         self.transport.clear()
-        self.write("*CLS", check=False)
-        self.write(":SYSTem:HEADer OFF", check=False)
-        self.write(":SYSTem:LONGform OFF", check=False)
-        self.read_errors()  # discard anything stale
-        idn = self.idn
+        try:
+            self.write("*CLS", check=False)
+            self.write(":SYSTem:HEADer OFF", check=False)
+            self.write(":SYSTem:LONGform OFF", check=False)
+            self.read_errors()  # discard anything stale
+            idn = self.idn
+        except errors.TimeoutError as exc:
+            raise errors.TimeoutError(
+                f"{exc}. The scope is not answering. If an earlier script left it waiting for a "
+                "trigger, press Force Trigger on the scope (or restart the Infiniium application)."
+            ) from exc
         if not re.search(r"(KEYSIGHT|AGILENT)", idn.manufacturer.upper()):
             log.warning("Connected device does not identify as Keysight/Agilent: %s", idn)
         info = self.info
@@ -410,22 +416,26 @@ class Infiniium:
             if self.acquisition_done():
                 return
             if time.monotonic() > deadline:
-                raise errors.TimeoutError(f"No completed acquisition within {timeout} s (no trigger?)")
+                raise errors.TimeoutError(
+                    f"No completed acquisition within {timeout} s (no trigger? try trigger.sweep = 'AUTO')"
+                )
             time.sleep(poll_interval)
 
     def digitize(self, *sources: str | int, timeout: float = 30.0) -> None:
-        """Blocking acquisition of the given (or displayed) sources (``:DIGitize``).
+        """Turn on ``sources`` (if given), take one acquisition and wait for it.
 
-        The scope ignores other commands until it triggers, so prefer :meth:`single` +
-        :meth:`wait_for_acquisition` for events that may never happen.
+        Uses :SINGle and polling rather than :DIGitize, which blocks the scope until it
+        triggers. If nothing triggers within ``timeout`` the scope is stopped and
+        TimeoutError is raised.
         """
-        args = ",".join(normalize_source(s) for s in sources)
-        with self.temporary_timeout(max(self.timeout, timeout)):
-            self.write(":DIGitize" + (f" {args}" if args else ""), check=False)
-            self.wait_opc()
-        errs = self.read_errors()
-        if errs:
-            raise errors.InstrumentError(errs, ":DIGitize")
+        for s in sources:
+            self.view(s)
+        self.single()
+        try:
+            self.wait_for_acquisition(timeout=timeout)
+        except errors.TimeoutError:
+            self.stop()
+            raise
 
     def capture(
         self,

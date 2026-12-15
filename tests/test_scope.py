@@ -140,7 +140,22 @@ class TestAcquisition:
 
     def test_digitize(self, scope: Infiniium, rec: RecordingTransport) -> None:
         scope.digitize(1, 2)
-        assert ":DIGitize CHAN1,CHAN2" in rec.writes
+        assert rec.writes == [":VIEW CHAN1", ":VIEW CHAN2", ":STOP", ":SINGle"]
+
+    def test_digitize_without_trigger_stops_scope(self, sim: SimulatedInfiniium) -> None:
+        s, rec = make_scope(sim)
+        sim.trigger_ready = False
+        s.trigger.sweep = "TRIGgered"
+        with pytest.raises(TimeoutError):
+            s.digitize(timeout=0.1)
+        assert rec.writes[-1] == ":STOP"
+        assert s.run_state == "STOP"
+
+    def test_unresponsive_scope_hint(self, sim: SimulatedInfiniium, monkeypatch: pytest.MonkeyPatch) -> None:
+        t = SimTransport(sim)
+        monkeypatch.setattr(t, "read", lambda: (_ for _ in ()).throw(TimeoutError("Timeout reading")))
+        with pytest.raises(TimeoutError, match="Force Trigger"):
+            Infiniium(t)
 
     def test_reset_reinitialises(self, scope: Infiniium, rec: RecordingTransport) -> None:
         scope.ch1.scale = 2
