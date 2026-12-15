@@ -112,6 +112,18 @@ def test_math_function(scope: Infiniium) -> None:
     assert scope.system.header is False
 
 
+def test_markers(scope: Infiniium) -> None:
+    scope.ch1.display = True
+    scope.trigger.sweep = "AUTO"
+    scope.digitize(1)
+    m = scope.marker(1).track(1, 0.0, "T")
+    assert scope.marker(1).type == "TRACK"
+    assert m.x == pytest.approx(0.0, abs=1e-6)
+    scope.marker(2).horizontal_line(1, 0.05, "H")
+    assert scope.marker(2).y == pytest.approx(0.05, abs=0.01)
+    scope.markers_off(2)
+
+
 def test_digital_channels(scope: Infiniium) -> None:
     if scope.info.digital_channels == 0:
         pytest.skip("DSO model")

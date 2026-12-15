@@ -22,6 +22,7 @@ from .subsystems import (
     Disk,
     Display,
     Function,
+    Marker,
     Measure,
     System,
     Timebase,
@@ -108,6 +109,7 @@ class Infiniium:
         self._channels: dict[int, Channel] = {}
         self._digital: dict[int, DigitalChannel] = {}
         self._functions: dict[int, Function] = {}
+        self._markers: dict[int, Marker] = {}
         if init:
             self.initialize()
 
@@ -333,6 +335,18 @@ class Infiniium:
         if self.info.digital_channels == 0:
             raise errors.ValidationError(f"{self.info.model} has no digital channels")
         self.write(":ENABle DIGital" if on else ":DISable DIGital")
+
+    def marker(self, k: int) -> Marker:
+        if not 1 <= k <= 60:
+            raise errors.ValidationError("Marker must be 1..60")
+        if k not in self._markers:
+            self._markers[k] = Marker(self, k)
+        return self._markers[k]
+
+    def markers_off(self, count: int = 10) -> None:
+        """Disable markers 1..``count``."""
+        for k in range(1, count + 1):
+            self.marker(k).enabled = False
 
     def function(self, n: int) -> Function:
         if not 1 <= n <= 16:

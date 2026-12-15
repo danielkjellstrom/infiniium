@@ -129,6 +129,32 @@ WRITE_CASES: list[Case] = [
         [':DISK:SAVE:WAVeform CHAN1,"C:\\tmp\\w",CSV,ON'],
     ),
     ("disk save setup", lambda s: s.disk.save_setup("a.set"), [':DISK:SAVE:SETup "a.set"']),
+    # markers
+    (
+        "marker track",
+        lambda s: s.marker(1).track(3, 1e-6, "I"),
+        [
+            ":MARKer1:ENABle 0",
+            ":MARKer1:TYPE TRACK",
+            ":MARKer1:SOURce CHAN3",
+            ":MARKer1:ENABle 1",
+            ':MARKer1:NAME "I"',
+            ":MARKer1:X:POSition 1E-06",
+        ],
+    ),
+    (
+        "marker hline",
+        lambda s: s.marker(4).horizontal_line("CHAN2", 4.6),
+        [
+            ":MARKer4:ENABle 0",
+            ":MARKer4:TYPE YMANUAL",
+            ":MARKer4:SOURce CHAN2",
+            ":MARKer4:ENABle 1",
+            ":MARKer4:Y:POSition 4.6",
+        ],
+    ),
+    ("marker delta", lambda s: s.marker(2).delta_to(s.marker(3)), [":MARKer2:DELTa MARKer3,1"]),
+    ("markers off", lambda s: s.markers_off(2), [":MARKer1:ENABle 0", ":MARKer2:ENABle 0"]),
     # system
     ("preset", lambda s: s.system.preset(), [":SYSTem:PRESet DEFault"]),
 ]
@@ -155,6 +181,13 @@ READ_CASES: list[tuple[str, Callable[[Infiniium], Any], Callable[[Infiniium], An
     ("level", lambda s: s.trigger.set_level(2, 1.2), lambda s: s.trigger.level(2), 1.2),
     ("srate", lambda s: setattr(s.acquire, "sample_rate", 5e9), lambda s: s.acquire.sample_rate, 5e9),
     ("bool", lambda s: setattr(s.ch3, "display", True), lambda s: s.is_on(3), True),
+    (
+        "marker x",
+        lambda s: s.marker(2).vertical_line(1, 2e-6),
+        lambda s: (s.marker(2).x, s.marker(2).type),
+        (2e-6, "XMANUAL"),
+    ),
+    ("marker src", lambda s: s.marker(5).track("CHANnel3", 0), lambda s: s.marker(5).source, "CHAN3"),
 ]
 
 
@@ -171,6 +204,9 @@ REJECT_CASES: list[tuple[str, Callable[[Infiniium], Any]]] = [
     ("channel 5", lambda s: s.channel(5)),
     ("digital 16", lambda s: s.digital(16)),
     ("function 17", lambda s: s.function(17)),
+    ("marker 0", lambda s: s.marker(0)),
+    ("marker 61", lambda s: s.marker(61)),
+    ("marker type", lambda s: setattr(s.marker(1), "type", "DIAGONAL")),
     ("negative scale", lambda s: setattr(s.ch1, "scale", -1)),
     ("zero scale", lambda s: setattr(s.ch1, "scale", 0)),
     ("nan offset", lambda s: setattr(s.ch1, "offset", float("nan"))),

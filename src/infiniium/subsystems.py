@@ -625,6 +625,65 @@ for _py, _scpi in _MEAS_NAMES.items():
     setattr(Measure, _py, _make_measure_method(_scpi))
 
 
+class Marker(Node):
+    """Marker ``K`` (1-60). Get one with ``scope.marker(1)``.
+
+    The scope only lets you change the type while the marker is disabled, so ``track``,
+    ``vertical_line`` and ``horizontal_line`` disable, configure and re-enable it.
+    """
+
+    def __init__(self, scope: Infiniium, k: int) -> None:
+        super().__init__(scope, n=k)
+        self.k = k
+
+    enabled = bool_setting(":MARKer{n}:ENABle", "Marker shown.")
+    name = string_setting(":MARKer{n}:NAME", "Marker name shown on screen.")
+    type = enum_setting(":MARKer{n}:TYPE", ("XMANual", "YMANual", "TRACk"), "XMANUAL, YMANUAL or TRACK.")
+    x = float_setting(":MARKer{n}:X:POSition", "X position (usually seconds).")
+    y = float_setting(":MARKer{n}:Y:POSition", "Y position (usually volts or amps).")
+
+    @property
+    def source(self) -> str:
+        return normalize_source(unquote_string(self._query(self._h(":MARKer{n}:SOURce?"))))
+
+    @source.setter
+    def source(self, value: str | int) -> None:
+        self._write(self._h(":MARKer{n}:SOURce ") + normalize_source(value))
+
+    def _place(self, kind: str, source: str | int, name: str | None) -> None:
+        self.enabled = False
+        self.type = kind
+        self.source = source
+        self.enabled = True
+        if name is not None:
+            self.name = name
+
+    def track(self, source: str | int, x: float, name: str | None = None) -> Marker:
+        """Tracking marker on ``source`` at time ``x``; the scope shows the waveform value there."""
+        self._place("TRACk", source, name)
+        self.x = x
+        return self
+
+    def vertical_line(self, source: str | int, x: float, name: str | None = None) -> Marker:
+        """Manual X marker (vertical line) at ``x``."""
+        self._place("XMANual", source, name)
+        self.x = x
+        return self
+
+    def horizontal_line(self, source: str | int, y: float, name: str | None = None) -> Marker:
+        """Manual Y marker (horizontal line) at ``y``."""
+        self._place("YMANual", source, name)
+        self.y = y
+        return self
+
+    def delta_to(self, other: Marker, on: bool = True) -> None:
+        """Show the delta between this marker and ``other`` (same type)."""
+        self._write(self._h(":MARKer{n}:DELTa ") + f"MARKer{other.k},{'1' if on else '0'}")
+
+    def __repr__(self) -> str:
+        return f"<Marker {self.k}>"
+
+
 class Function(Node):
     """Math function ``FUNC<n>`` (1-16)."""
 

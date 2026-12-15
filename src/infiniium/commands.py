@@ -73,6 +73,11 @@ _CATALOG: dict[str, str] = {
     ":FUNCtion<N>:VERTical:OFFSet": "cq", ":FUNCtion<N>:VERTical:RANGe": "cq",
     ":FUNCtion<N>": "q",
 
+    # :MARKer<K> (software 6.30+)
+    ":MARKer<N>:COLor": "q", ":MARKer<N>:DELTa": "cq", ":MARKer<N>:ENABle": "cq",
+    ":MARKer<N>:NAME": "cq", ":MARKer<N>:SOURce": "cq", ":MARKer<N>:TYPE": "cq",
+    ":MARKer<N>:X:POSition": "cq", ":MARKer<N>:Y:POSition": "cq",
+
     # :MEASure
     ":MEASure:AREA": "cq", ":MEASure:CLEar": "c", ":MEASure:DELTatime": "cq",
     ":MEASure:DUTYcycle": "cq", ":MEASure:FALLtime": "cq", ":MEASure:FREQuency": "cq",

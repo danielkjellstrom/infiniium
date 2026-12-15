@@ -113,6 +113,12 @@ _DEFAULTS: dict[str, str] = {
     ":WMEMory<N>:DISPlay": "0",
     "*ESE": "0",
     "*SRE": "0",
+    ":MARKer<N>:ENABle": "0",
+    ":MARKer<N>:NAME": '""',
+    ":MARKer<N>:TYPE": "XMAN",
+    ":MARKer<N>:SOURce": "CHAN1",
+    ":MARKer<N>:X:POSition": "0.00000E+00",
+    ":MARKer<N>:Y:POSition": "0.00000E+00",
 }
 _PERSISTENT_ON_RESET = {":SYSTem:HEADer", ":SYSTem:LONGform"}
 
@@ -1193,6 +1199,7 @@ _ENUMS: dict[str, set[str]] = {
     ":WAVeform:BYTeorder": {"MSBF", "MSBFIRST", "LSBF", "LSBFIRST"},
     ":WAVeform:VIEW": {"ALL", "MAIN", "WIND", "WINDOW", "CGR", "CGRADE"},
     ":CHANnel<N>:UNITs": {"VOLT", "AMP", "AMPERE", "WATT", "UNKN", "UNKNOWN"},
+    ":MARKer<N>:TYPE": {"XMAN", "XMANUAL", "YMAN", "YMANUAL", "TRAC", "TRACK"},
 }
 _ENUM_SHORT = {
     "CENTER": "CENT",
@@ -1215,6 +1222,9 @@ _ENUM_SHORT = {
     "HRESOLUTION": "HRES",
     "SEGMENTED": "SEGM",
     "PDETECT": "PDET",
+    "XMANUAL": "XMAN",
+    "YMANUAL": "YMAN",
+    "TRACK": "TRAC",
 }
 
 

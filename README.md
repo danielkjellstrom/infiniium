@@ -82,6 +82,7 @@ It checks the connection, round-trips settings on every channel, captures in eve
 - `scope.waveform.fetch()`: WORD/BYTE/ASCII, chunked for long records; `fetch_digital()` for pods
 - `scope.measure`: the usual voltage/time measurements, statistics, thresholds
 - `scope.function(n)`: math (add, multiply, integrate, FFT, ...)
+- `scope.marker(k)`: on-screen markers: `track(source, x)`, `vertical_line(source, x)`, `horizontal_line(source, y)`, `delta_to(other)`; `scope.markers_off()`
 - `scope.capture()`, `single()`, `wait_for_acquisition()`, `digitize()`
 - `scope.preserved_setup()`: restores the full setup when the block exits
 - `scope.screenshot()`, `scope.disk`, `scope.system`
