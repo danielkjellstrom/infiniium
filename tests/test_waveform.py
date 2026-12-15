@@ -123,6 +123,11 @@ class TestFetch:
         assert a.raw is None
         assert np.nanmax(np.abs(w.y - a.y)) < 1e-3
 
+    def test_function_definition(self, scope: Infiniium) -> None:
+        scope.function(1).multiply(1, 2)
+        assert scope.function(1).definition == "MULT CHAN1,CHAN2"
+        assert scope.system.header is False
+
     def test_function_source(self, scope: Infiniium) -> None:
         scope.function(1).multiply(1, 2)
         p = scope.capture("FUNC1")

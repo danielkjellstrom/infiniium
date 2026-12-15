@@ -66,8 +66,16 @@ def test_results_with_statistics(acquired: Infiniium) -> None:
     acquired.measure.add("VMAX", 1)
     acquired.measure.add("VMIN", 1)
     res = acquired.measure.results()
-    assert [r["name"] for r in res] == ["VMIN(CHAN1)", "VMAX(CHAN1)"]
+    assert [r["name"] for r in res] == ["V min(1)", "V max(1)"]
     assert set(res[0]) == {"name", "current", "min", "max", "mean", "std_dev", "count"}
+
+
+def test_results_without_statistics(acquired: Infiniium) -> None:
+    acquired.measure.statistics = "CURRent"
+    acquired.measure.add("VPP", 1)
+    res = acquired.measure.results()
+    assert len(res) == 1 and res[0]["name"] is None
+    assert res[0]["current"] == pytest.approx(acquired.measure.vpp(1))
 
 
 @pytest.mark.parametrize(
@@ -93,6 +101,23 @@ def test_results_with_statistics(acquired: Infiniium) -> None:
             ],
         ),
         ("", []),
+        # captured from an MSOS804A
+        (
+            "V p-p(1),1.1202E-01,1.1202E-01,1.1202E-01,1.1202E-01,0.0E+00,1.00000E+00",
+            [
+                {
+                    "name": "V p-p(1)",
+                    "current": 0.11202,
+                    "min": 0.11202,
+                    "max": 0.11202,
+                    "mean": 0.11202,
+                    "std_dev": 0.0,
+                    "count": 1.0,
+                },
+            ],
+        ),
+        ("1.1202E-01", [{"name": None, "current": 0.11202}]),
+        ("1.0,9.99999E+37", [{"name": None, "current": 1.0}, {"name": None, "current": math.nan}]),
     ],
 )
 def test_results_parsing(

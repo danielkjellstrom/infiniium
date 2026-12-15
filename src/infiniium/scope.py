@@ -203,6 +203,17 @@ class Infiniium:
             log.debug("<- %s", answer if len(answer) < 200 else answer[:200] + "...")
             return answer
 
+    def query_with_header(self, command: str, validate: bool | None = None) -> str:
+        """Query with response headers temporarily on (some answers are incomplete without)."""
+        self._check(command, validate)
+        with self._lock:
+            self.history.append(command)
+            self.transport.write(":SYSTem:HEADer ON")
+            try:
+                return self.transport.query(command)
+            finally:
+                self.transport.write(":SYSTem:HEADer OFF")
+
     def query_block(self, command: str, validate: bool | None = None) -> bytes:
         """Send a query that returns an IEEE 488.2 block; return the payload."""
         self._check(command, validate)

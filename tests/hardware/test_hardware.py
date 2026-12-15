@@ -98,15 +98,18 @@ def test_measurements(scope: Infiniium) -> None:
     scope.digitize(1)
     v = scope.measure.vavg(1)
     assert math.isnan(v) or abs(v) < 0.5
+    scope.measure.statistics = "ON"
     scope.measure.add("VPP", 1)
-    assert any("VPP" in r["name"].upper() or "PP" in r["name"].upper() for r in scope.measure.results())
+    names = [str(r["name"]).upper().replace(" ", "").replace("-", "") for r in scope.measure.results()]
+    assert any("VPP" in n for n in names), names
     scope.measure.clear()
 
 
 def test_math_function(scope: Infiniium) -> None:
     scope.function(1).multiply(1, 2)
     scope.function(1).display = True
-    assert "MULT" in scope.function(1).definition.upper()
+    assert scope.function(1).definition.upper().startswith("MULT")
+    assert scope.system.header is False
 
 
 def test_digital_channels(scope: Infiniium) -> None:

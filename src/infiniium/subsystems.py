@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -519,7 +520,12 @@ class Measure(Node):
         self._write(":MEASure:CLEar")
 
     def results(self) -> list[dict[str, Any]]:
-        """Parse ``:MEASure:RESults?`` into dicts (name, current, and statistics when enabled)."""
+        """Parse ``:MEASure:RESults?`` into one dict per on-screen measurement.
+
+        With ``statistics = "ON"`` each dict has the name (e.g. ``"V p-p(1)"``), current,
+        min, max, mean, std_dev and count. Otherwise the scope sends values only, and
+        each dict has ``name=None`` and the value selected by ``statistics``.
+        """
         fields = parse_csv(self._query(":MEASure:RESults?"))
         out: list[dict[str, Any]] = []
         cur: dict[str, Any] | None = None
@@ -551,6 +557,8 @@ class Measure(Node):
                 cur = {"name": unquote_string(f)}
                 nums = []
         flush()
+        if cur is None:  # no names at all: statistics is off, values only
+            return [{"name": None, "current": float("nan") if is_invalid_measurement(v) else v} for v in nums]
         return out
 
     def vavg(self, source: str | int = 1, interval: str = "DISPlay") -> float:
@@ -629,7 +637,12 @@ class Function(Node):
 
     @property
     def definition(self) -> str:
-        return unquote_string(self._query(self._h(":FUNCtion{n}?")))
+        """Operation and operands, e.g. ``"MULT CHAN1,CHAN2"``.
+
+        With headers off the scope only returns the operands, so this asks with headers on.
+        """
+        text = unquote_string(self._scope.query_with_header(self._h(":FUNCtion{n}?")))
+        return re.sub(r"^:?FUNC\w*?\d+:", "", text).strip()
 
     def _op(self, op: str, *operands: Any) -> Function:
         args = ",".join(normalize_source(o) if _looks_like_source(o) else format_number(float(o)) for o in operands)

@@ -1032,10 +1032,13 @@ for _p, _op in (
 
 @handles(":FUNCtion<N>")
 def _func_def(sim: SimulatedInfiniium, idx: tuple[int, ...], arg: str, q: bool) -> str:
+    # like the MSOS804A: with headers off only the operands come back
     if idx[0] not in sim._functions:
-        return '"NONE"'
+        return f":FUNC{idx[0]}:NONE" if sim.get(":SYSTem:HEADer") == "1" else '"NONE"'
     op, ops = sim._functions[idx[0]]
-    return quote_string(f"{op} {','.join(ops)}")
+    if sim.get(":SYSTem:HEADer") == "1":
+        return f":FUNC{idx[0]}:{op} {','.join(ops)}"
+    return ",".join(ops)
 
 
 # measurements
@@ -1096,11 +1099,13 @@ def _meas_results(sim: SimulatedInfiniium, idx: tuple[int, ...], arg: str, q: bo
     for name, args in sim._installed:
         v = sim.measure(name, args)
         txt = INVALID if abs(v) >= 9.9e37 else _nr3(v)
+        # MSOS804A answers e.g. 'V p-p(1),1.1E-01,...' with statistics on, values only otherwise
+        if not stats:
+            out.append(txt)
+            continue
         src = next((a.upper() for a in args if re.match(r"(CHAN|FUNC)\d", a.upper())), "CHAN1")
-        out.append(f"{name}({src})")
-        out.append(txt)
-        if stats:
-            out += [txt, txt, txt, _nr3(0.0), "1"]
+        label = {"VPP": "V p-p", "VMAX": "V max", "VMIN": "V min"}.get(name, name)
+        out += [f"{label}({re.sub(r'[A-Z]+', '', src)})", txt, txt, txt, txt, _nr3(0.0), "1.00000E+00"]
     return ",".join(out)
 
 
