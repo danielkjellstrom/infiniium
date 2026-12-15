@@ -122,7 +122,13 @@ class VisaTransport(Transport):
             self._rm = resource_manager or (pyvisa.ResourceManager(backend) if backend else pyvisa.ResourceManager())
             self._inst = self._rm.open_resource(resource)
         except Exception as exc:  # pyvisa raises many types
-            raise errors.ConnectionError(f"Could not open {resource!r}: {exc}") from exc
+            msg = f"Could not open {resource!r}: {exc}"
+            if "LIBRARY_NFOUND" in str(exc) or "Could not locate a VISA implementation" in str(exc):
+                msg += (
+                    "\nNo working VISA library was found. Install or repair Keysight IO Libraries Suite,"
+                    " or connect by IP address (raw socket, no VISA needed)."
+                )
+            raise errors.ConnectionError(msg) from exc
         self._inst.read_termination = "\n"
         self._inst.write_termination = "\n"
         self._inst.chunk_size = 1024 * 1024

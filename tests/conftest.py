@@ -7,7 +7,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from infiniium import Infiniium
+from infiniium import Infiniium, InfiniiumError
 from infiniium.sim import SimServer, SimulatedInfiniium
 from infiniium.testing import RecordingTransport, simulated_scope
 from infiniium.transport import SimTransport
@@ -82,7 +82,10 @@ def hw_scope(request: pytest.FixtureRequest) -> Iterator[Infiniium]:
     resource = request.config.getoption("--resource")
     if not resource:
         pytest.skip("no hardware")
-    s = Infiniium.connect(resource, backend=request.config.getoption("--backend"))
+    try:
+        s = Infiniium.connect(resource, backend=request.config.getoption("--backend"))
+    except InfiniiumError as exc:
+        pytest.exit(f"Cannot connect to {resource}: {exc}", returncode=2)
     try:
         yield s
     finally:
