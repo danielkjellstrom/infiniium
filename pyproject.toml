@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "infiniium"
+version = "0.1.0"
+description = "Control Keysight Infiniium S-Series oscilloscopes (MSOS804A) over USB or LAN"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+dependencies = ["numpy>=1.21"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+  "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+# Keysight IO Libraries / NI-VISA installed on the PC (Windows, Linux, macOS)
+visa = ["pyvisa>=1.12"]
+# No vendor VISA: pure-Python backend incl. USBTMC (needs libusb) and HiSLIP
+pyvisa-py = ["pyvisa>=1.12", "pyvisa-py>=0.7", "pyusb>=1.2", "libusb-package>=1.0", "psutil"]
+plot = ["matplotlib>=3.5"]
+dev = [
+  "pytest>=7", "pytest-cov>=4", "hypothesis>=6", "ruff>=0.4", "mypy>=1.8",
+  "pyvisa>=1.12", "pyvisa-py>=0.7",
+]
+
+[project.scripts]
+infiniium = "infiniium.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/infiniium"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "hardware: needs a real oscilloscope (enable with --resource or INFINIIUM_RESOURCE)",
+  "slow: long-running",
+]
+addopts = "-ra --strict-markers"
+filterwarnings = ["error::DeprecationWarning:infiniium.*"]
+
+[tool.coverage.run]
+source = ["infiniium"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "A", "SIM", "RUF"]
+ignore = ["A001", "A002", "A004", "B027", "RUF012", "SIM105", "SIM108", "RUF022"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+"examples/*" = ["T20"]
+
+[tool.mypy]
+files = ["src/infiniium"]
+strict = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["pyvisa.*", "pyvisa_py.*"]
+ignore_missing_imports = true

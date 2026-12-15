@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_hardware:
+        description: "Also run hardware tests on the self-hosted bench runner"
+        type: boolean
+        default: false
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check src tests examples
+      - run: ruff format --check src tests examples
+      - run: mypy
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: pip install -r requirements-dev.txt
+      - run: pytest --cov --cov-report=term --cov-fail-under=80
+
+  # Runs on a PC in the lab that is connected to the scope. Register it as a self-hosted
+  # runner with the label "scope" and set INFINIIUM_RESOURCE in the runner's environment.
+  hardware:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_hardware }}
+    needs: [lint, test]
+    runs-on: [self-hosted, scope]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest tests/hardware -m hardware -v

@@ -1,0 +1,8 @@
+-r requirements.txt
+-e .
+pytest>=7
+pytest-cov>=4
+hypothesis>=6
+ruff>=0.4
+mypy>=1.8
+matplotlib>=3.5
