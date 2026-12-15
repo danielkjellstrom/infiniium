@@ -28,7 +28,6 @@ with Infiniium.connect("TCPIP0::192.168.1.50::hislip0::INSTR") as scope:
    py -m venv .venv
    .venv\Scripts\activate
    pip install -r requirements.txt
-   pip install -e .
    ```
 
 7. Run the self-test (see below) with the address from Connection Expert, `USB`, or the scope's IP address.
@@ -40,7 +39,6 @@ If PowerShell refuses to run the activate script, run `Set-ExecutionPolicy -Scop
 ```
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-pip install -e .
 ```
 
 pyvisa-py works without a vendor VISA (Keysight IO Libraries also exists for Linux). For USB on Linux, add a udev rule such as
